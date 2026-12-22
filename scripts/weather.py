@@ -12,24 +12,34 @@ URL = ("https://api.open-meteo.com/v1/forecast?latitude=3.139&longitude=101.687&
 NAMES = {0: "Clear sky", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
          61: "Light rain", 63: "Rain", 65: "Heavy rain", 80: "Light showers", 81: "Showers", 82: "Heavy showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm"}
 
+MINUTES = 180  # how long the live clock can tick
 
-def fetch():
-    for attempt in range(4):
+
+def fetch(tries=4, timeout=20):
+    for attempt in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "profile-banner"}), timeout=20) as r:
+            with urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "profile-banner"}), timeout=timeout) as r:
                 return json.load(r)
         except OSError:
-            if attempt == 3:
+            if attempt == tries - 1:
                 raise
             time.sleep(4 * (attempt + 1))
+
+
+def phase_at(at, up, down):
+    near = dt.timedelta(minutes=40)
+    return "dawn" if abs(at - up) <= near else "dusk" if abs(at - down) <= near else "day" if up < at < down else "night"
 
 
 def now():
     d = fetch()
     c, t = d["current"], dt.datetime.fromisoformat
-    at, up, down, near = t(c["time"]), t(d["daily"]["sunrise"][0]), t(d["daily"]["sunset"][0]), dt.timedelta(minutes=40)
-    phase = "dawn" if abs(at - up) <= near else "dusk" if abs(at - down) <= near else "day" if up < at < down else "night"
-    return phase, int(c["weather_code"]), int(c["cloud_cover"]), round(c["temperature_2m"]), at
+    at = t(c["time"])
+    return phase_at(at, t(d["daily"]["sunrise"][0]), t(d["daily"]["sunset"][0])), int(c["weather_code"]), int(c["cloud_cover"]), round(c["temperature_2m"]), at
+
+
+def clock(at):
+    return f"{at:%I:%M %p}".lstrip("0").lower()
 
 
 def mix(a, b, k):
@@ -52,7 +62,8 @@ def rain(n, length, seed, cls, opacity, col):
 UMBRELLA = [".......rr.......", "....rrrrrrrr....", "..rrrwwrrwwrrr..", ".rrrwwwrrwwwrrr.", "rrrrwwwrrwwwrrrr", "r..rr..rr..rr..r"]
 
 
-def banner(phase, code, cloud, temp, at):
+def banner(phase, code, cloud, temp, at, live=False):
+    """live: the clock is right when the picture is drawn, and ticks. Without a temp, only the place and time are shown."""
     storm, wet = code >= 95, 51 <= code
     fog = code in (45, 48)
     grey = 1 if wet or fog else max(0, (cloud - 60) / 40) * .7
@@ -108,12 +119,15 @@ def banner(phase, code, cloud, temp, at):
     s += f'<path fill="{shd}" transform="translate(3 3)" d="{n}"/><path fill="{ink}" d="{n}"/>'
     for i, l in enumerate(["I build AI agents that do real jobs", "I build web apps for everyday problems", "I build mobile apps with friends"], 1):
         s += f'<g class="say say{i}"><text x="64" y="176" font-family="{SANS}" font-size="29" font-weight="600" fill="{sub}" stroke="{shd}" stroke-opacity=".55" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{l}</text></g>'
-    name = NAMES.get(code, "Cloudy")
-    clock = f"{at:%I:%M %p}".lstrip("0").lower()
-    label = f"Kuala Lumpur · {temp}°C · {name} · updated {clock}"
-    w = 54 + len(label) * 10
+    label = "Kuala Lumpur" + ("" if temp is None else f" · {temp}°C · {NAMES.get(code, 'Cloudy')}") + (" ·" if live else f" · updated {clock(at)}")
+    end = 54 + len(label) * 10  # where the label stops; the ticking clock follows it
+    w = end + 88 if live else end
     s += (f'<rect x="64" y="200" width="{w}" height="38" rx="19" fill="{shd}" fill-opacity="{.55 if light_text else .7}"/><circle class="live" cx="85" cy="219" r="6" fill="#e0564a"/>'
-          f'<text x="102" y="226" font-family="{SANS}" font-size="20" font-weight="600" fill="{ink}" textLength="{w - 58}" lengthAdjust="spacingAndGlyphs">{label}</text>')
+          f'<text x="102" y="226" font-family="{SANS}" font-size="20" font-weight="600" fill="{ink}" textLength="{end - 58}" lengthAdjust="spacingAndGlyphs">{label}</text>')
+    if live:  # one line per minute; the strip moves up a line each time the minute changes
+        lines = "".join(f'<tspan x="{end + 52}" y="{226 + i * 40}">{clock(at + dt.timedelta(minutes=i))}</tspan>' for i in range(MINUTES))
+        s += f'<clipPath id="k"><rect x="{end + 40}" y="202" width="110" height="34"/></clipPath><g clip-path="url(#k)"><text class="tick" font-family="{SANS}" font-size="20" font-weight="600" fill="{ink}">{lines}</text></g>'
+        label += " " + clock(at)
 
     css = """@keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(1360px)}}@keyframes bob{50%{transform:translateY(-8px)}}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}95.5%,97%{transform:scaleY(.12)}}@keyframes glow{50%{opacity:.42;transform:scale(1.07)}}
@@ -128,6 +142,8 @@ def banner(phase, code, cloud, temp, at):
 .r1{animation:fall .9s linear infinite}.r2{animation:fall 1.4s linear infinite}.bolt{opacity:0;animation:bolt 9s linear infinite}.b2{animation-delay:-4.5s}.flash{opacity:0;animation:flash 4.5s linear -1.8s infinite}
 .fog{opacity:.4;animation:fog ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.say1{opacity:1}.train{transform:translateX(240px)}}"""
+    if live:
+        css = f"@keyframes tick{{to{{transform:translateY(-{(MINUTES - 1) * 40}px)}}}}.tick{{animation:tick {(MINUTES - 1) * 60}s steps({MINUTES - 1}) -{at.second}s forwards}}" + css
     alt = f"Chua Yu Jien. I build AI agents, web apps and mobile apps. Pixel skyline of {label}."
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" role="img" aria-label="{alt}"><style>{css}</style><clipPath id="r"><rect width="1200" height="390" rx="18"/></clipPath>'
             f'<g clip-path="url(#r)" shape-rendering="crispEdges">{s}</g><rect x="1" y="1" width="1198" height="388" rx="17" fill="none" stroke="{mix(sky[1], "#808aa8", .3)}" stroke-width="2"/></svg>'), label

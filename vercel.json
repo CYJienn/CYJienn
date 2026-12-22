@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "docs",
+  "git": { "deploymentEnabled": { "main": true, "output": false, "weather": false } },
+  "functions": { "api/banner.py": { "maxDuration": 10, "excludeFiles": "{assets,docs}/**" } },
+  "rewrites": [{ "source": "/banner.svg", "destination": "/api/banner" }]
+}
