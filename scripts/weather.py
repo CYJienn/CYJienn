@@ -80,8 +80,8 @@ def combine(seen, model):
     if not seen:
         return m and (int(m["weather_code"]), int(m["cloud_cover"]), round(m["temperature_2m"]))
     code, cloud, temp = seen
-    if m:  # stations only report low clouds and storm clouds
-        cloud = max(cloud, int(m["cloud_cover_low"]), int(m["cloud_cover_mid"]), int(m["cloud_cover_high"] * .6))
+    if m:  # stations only report low clouds and storm clouds, so stack the higher layers on top (the highest ones are thin)
+        cloud = round(100 - (100 - cloud) * (1 - m["cloud_cover_mid"] / 100) * (1 - m["cloud_cover_high"] * .6 / 100))
     if code is None:
         code = 0 if cloud < 12 else 1 if cloud < 35 else 2 if cloud < 75 else 3
     return code, cloud, temp
