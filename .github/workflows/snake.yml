@@ -1,13 +1,13 @@
-name: Contribution snake
+name: Contribution snake and city
 
-# Redraws the snake once a day and saves it to the "output" branch.
+# Redraws the snake and the 3D city once a day and saves them to the "output" branch.
 on:
   schedule:
     - cron: "17 19 * * *" # 03:17 in Malaysia
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [.github/workflows/snake.yml]
+    paths: [.github/workflows/snake.yml, scripts/city.py]
 
 permissions: {}
 
@@ -23,6 +23,13 @@ jobs:
     permissions:
       contents: read
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Draw the 3D city
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/city.py "$GITHUB_REPOSITORY_OWNER" dist
       - uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
         with:
           github_user_name: ${{ github.repository_owner }}
@@ -53,10 +60,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
-          test -s snake-light.svg && test -s snake-dark.svg
+          for f in snake-light snake-dark city-light city-dark; do test -s "$f.svg"; done
           git init -q -b output
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add snake-light.svg snake-dark.svg
-          git commit -q -m "Update contribution snake"
+          git add snake-light.svg snake-dark.svg city-light.svg city-dark.svg
+          git commit -q -m "Update contribution snake and city"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" output
