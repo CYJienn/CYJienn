@@ -28,4 +28,8 @@ I'm a developer in Malaysia. I like building apps around everyday problems, and 
 ![Android](https://img.shields.io/badge/Android-2E7D32?style=flat-square&logo=android&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-1F7A54?style=flat-square&logo=supabase&logoColor=white)
 
+### My year on GitHub, eaten daily
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/output/snake-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/output/snake-light.svg" alt="A snake eating its way through my GitHub contribution graph" width="100%"></picture>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" alt="A delivery scooter riding past palm trees" width="100%"></picture>
