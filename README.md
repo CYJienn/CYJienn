@@ -4,12 +4,11 @@
 <summary>🌗 <b>Watch a whole day go by in 48 seconds</b></summary>
 <br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"><img src="assets/banner-light.svg" alt="The same skyline going from day to sunset, night and dawn" width="100%"></picture>
-<p align="center">The rest of this page follows your GitHub theme. Pick light or dark in <a href="https://github.com/settings/appearance">your theme settings</a>.</p>
 </details>
 
 ### Hi, I'm Yu Jien 👋
 
-I'm a developer in Malaysia. I like building apps around everyday problems, and giving AI agents a real job to do inside them, whether that's helping to run a small shop or keeping a stressed student company.
+I'm based in Malaysia.
 
 <img src="assets/flag-my.svg" alt="Malaysian flag" height="17" align="absmiddle"> Malaysia &nbsp;·&nbsp; <a href="mailto:chuayujien@gmail.com"><img src="assets/email.svg" alt="" height="19" align="absmiddle"></a> [chuayujien@gmail.com](mailto:chuayujien@gmail.com) &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/yu-jien-chua-bb9956332"><img src="assets/linkedin.svg" alt="" height="19" align="absmiddle"></a> [LinkedIn](https://www.linkedin.com/in/yu-jien-chua-bb9956332)
 
