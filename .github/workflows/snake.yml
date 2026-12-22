@@ -1,0 +1,62 @@
+name: Contribution snake
+
+# Redraws the snake once a day and saves it to the "output" branch.
+on:
+  schedule:
+    - cron: "17 19 * * *" # 03:17 in Malaysia
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/snake.yml]
+
+permissions: {}
+
+concurrency:
+  group: snake
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    # Third-party code runs here, with read-only access.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake-light.svg?color_snake=#e0564a&color_dots=#e8edf9,#c3cff0,#9db0e4,#7f97d8,#5268b0
+            dist/snake-dark.svg?color_snake=#ffd88a&color_dots=#1c2540,#34457c,#5068ad,#7189d0,#a9bcf5
+      - uses: actions/upload-artifact@v7
+        with:
+          name: snake
+          path: dist
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    # Only this job can write, and it only replaces the "output" branch.
+    needs: draw
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: snake
+          path: dist
+      - name: Push the images to the output branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          test -s snake-light.svg && test -s snake-dark.svg
+          git init -q -b output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snake-light.svg snake-dark.svg
+          git commit -q -m "Update contribution snake"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" output
