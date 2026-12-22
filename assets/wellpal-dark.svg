@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" role="img" aria-label="WellPal. A wellness companion for students: mood postcards, a relax hub and an AI chat friend."><style>
+@keyframes peek{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.12)}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes heart{0%,100%{transform:scale(.86)}45%{transform:scale(1.08)}}
+@keyframes lamp{0%,45%,100%{opacity:1}55%,90%{opacity:.25}}
+@keyframes steam{0%{opacity:0;transform:translateY(12px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
+.peek{animation:peek 4s ease-in-out infinite}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
+.heart{transform-box:fill-box;transform-origin:center;animation:heart 4s ease-in-out infinite}
+.lamp{animation:lamp 3.2s ease-in-out infinite}.lamp2{animation-delay:-1.6s}
+.steam{animation:steam 4.5s ease-in-out infinite}.st1{animation-delay:-1.5s}.st2{animation-delay:-3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect x="1" y="1" width="398" height="148" rx="14" fill="#121829" stroke="#2a3554" stroke-width="1.5"/><rect x="13" y="13" width="106" height="124" rx="10" fill="#17303a"/><g transform="translate(26 36)" shape-rendering="crispEdges"><g class="sway"><path fill="#4fa974" d="M20 22h10v5h-10zM50 22h10v5h-10zM15 27h20v5h-20zM45 27h20v5h-20zM15 32h45v5h-45zM20 37h15v5h-15zM40 37h15v5h-15zM30 42h5v5h-5zM40 42h5v5h-5z"/><path fill="#2f7d55" d="M35 37h5v5h-5zM35 42h5v5h-5zM35 47h5v5h-5zM35 52h5v5h-5z"/></g><path fill="#c9764f" d="M15 56h50v5h-50zM20 66h40v5h-40zM20 71h40v5h-40zM25 76h30v5h-30z"/><path fill="#a85c3a" d="M15 61h50v5h-50z"/><g class="heart"><path fill="#ec6a86" d="M30 -6h8v4h-8zM42 -6h8v4h-8zM26 -2h28v4h-28zM26 2h28v4h-28zM30 6h20v4h-20zM34 10h12v4h-12zM38 14h4v4h-4z"/></g></g><g font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif"><text x="134" y="39" font-size="19" font-weight="700" fill="#eef1fb">WellPal</text><text x="134" y="63" font-size="13.5" fill="#b3bddb">A wellness companion for students:</text><text x="134" y="82" font-size="13.5" fill="#b3bddb">mood postcards, a relax hub and</text><text x="134" y="101" font-size="13.5" fill="#b3bddb">an AI chat friend.</text><text x="134" y="131" font-size="12" font-weight="600" fill="#9db0ee">Next.js · TypeScript · FastAPI</text></g></svg>

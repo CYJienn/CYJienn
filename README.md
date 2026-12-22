@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" alt="Chua Yu Jien. AI agents, web apps and mobile apps." width="100%">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"><img src="assets/banner-light.svg" alt="Chua Yu Jien. I build AI agents, web apps and mobile apps." width="100%"></picture>
 
 ### Hi, I'm Yu Jien 👋
 
@@ -11,12 +8,14 @@ I'm a developer in Malaysia. I like building apps around everyday problems, and 
 
 ### Built with friends
 
-| Project | What it does |
-| :-- | :-- |
-| 🏪&nbsp;**[Kaunter](https://github.com/CYJienn/Islow)** | A dashboard prototype for Malaysian small-business owners, with AI agents for jobs like marketing and invoice checks. [Try the demo](https://agentsdiscusstors.vercel.app)<br><sub>Python, FastAPI, Vite</sub> |
-| 🌿&nbsp;**[WellPal](https://github.com/CYJienn/WellPal)** | A wellness companion for university students: mood postcards, a relax hub and an AI chat friend.<br><sub>Next.js, TypeScript, FastAPI</sub> |
-| 🛠️&nbsp;**[Infrastructure Reporter](https://github.com/CYJienn/WIA2007-Infrastructur-Reporter)** | An Android app where citizens report broken roads and utilities, and the council assigns engineers to fix them.<br><sub>Java, Android, Supabase</sub> |
-| 🍔&nbsp;**[Food & Furious](https://github.com/CYJienn/UI-UX-UM-Food-Furious)** | A food delivery prototype with separate portals for customers, drivers and vendors.<br><sub>React, Next.js, TypeScript</sub> |
+<p align="center">
+<a href="https://github.com/CYJienn/Islow"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kaunter-dark.svg"><img src="assets/kaunter-light.svg" alt="Kaunter: a dashboard prototype for Malaysian small shops, with AI agents for marketing and invoice checks. Python, FastAPI, Vite." width="400"></picture></a>
+<a href="https://github.com/CYJienn/WellPal"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/wellpal-dark.svg"><img src="assets/wellpal-light.svg" alt="WellPal: a wellness companion for students, with mood postcards, a relax hub and an AI chat friend. Next.js, TypeScript, FastAPI." width="400"></picture></a>
+<a href="https://github.com/CYJienn/WIA2007-Infrastructur-Reporter"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/reporter-dark.svg"><img src="assets/reporter-light.svg" alt="Infrastructure Reporter: citizens report broken roads and utilities, and the council assigns engineers to fix them. Java, Android, Supabase." width="400"></picture></a>
+<a href="https://github.com/CYJienn/UI-UX-UM-Food-Furious"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food-dark.svg"><img src="assets/food-light.svg" alt="Food &amp; Furious: a food delivery prototype with separate portals for customers, drivers and vendors. React, Next.js, TypeScript." width="400"></picture></a>
+</p>
+
+<p align="center">Click a card to see the code, or <a href="https://agentsdiscusstors.vercel.app">try Kaunter live</a>.</p>
 
 ### Tools in these projects
 
@@ -28,3 +27,5 @@ I'm a developer in Malaysia. I like building apps around everyday problems, and 
 ![FastAPI](https://img.shields.io/badge/FastAPI-00796B?style=flat-square&logo=fastapi&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-2E7D32?style=flat-square&logo=android&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-1F7A54?style=flat-square&logo=supabase&logoColor=white)
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" alt="A delivery scooter riding past palm trees" width="100%"></picture>
