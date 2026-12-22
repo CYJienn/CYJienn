@@ -3,7 +3,7 @@ name: Weather banner
 # Redraws the banner with Kuala Lumpur's time and weather, and saves it to the "weather" branch.
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "7,22,37,52 * * * *" # GitHub skips some of these when it is busy, so ask often
   workflow_dispatch:
   push:
     branches: [main]

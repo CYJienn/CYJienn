@@ -110,7 +110,7 @@ def banner(phase, code, cloud, temp, at):
         s += f'<g class="say say{i}"><text x="64" y="176" font-family="{SANS}" font-size="29" font-weight="600" fill="{sub}" stroke="{shd}" stroke-opacity=".55" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{l}</text></g>'
     name = NAMES.get(code, "Cloudy")
     clock = f"{at:%I:%M %p}".lstrip("0").lower()
-    label = f"Kuala Lumpur, {clock} · {temp}°C · {name}"
+    label = f"Kuala Lumpur · {temp}°C · {name} · updated {clock}"
     w = 54 + len(label) * 10
     s += (f'<rect x="64" y="200" width="{w}" height="38" rx="19" fill="{shd}" fill-opacity="{.55 if light_text else .7}"/><circle class="live" cx="85" cy="219" r="6" fill="#e0564a"/>'
           f'<text x="102" y="226" font-family="{SANS}" font-size="20" font-weight="600" fill="{ink}" textLength="{w - 58}" lengthAdjust="spacingAndGlyphs">{label}</text>')
