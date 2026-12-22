@@ -1,0 +1,51 @@
+name: Connect Four
+
+# Anyone can start this by opening an issue titled "c4|<column>".
+# The title is only ever read by scripts/game.py, which accepts nothing but a column number.
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/game.yml, scripts/game.py]
+
+permissions: {}
+
+concurrency:
+  group: game # one run at a time; each run picks up every waiting move
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'c4|')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # only used to replace the "game" branch
+      issues: write # answers and closes the move
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Load the saved game
+        run: |
+          set -euo pipefail
+          mkdir dist
+          if [ -n "$(git ls-remote origin refs/heads/game)" ]; then
+            git fetch -q --depth 1 origin game
+            git show FETCH_HEAD:state.json > dist/state.json
+          fi
+      - name: Play
+        run: |
+          python3 scripts/game.py play dist
+          mv dist/answers.json answers.json
+      - name: Publish the board
+        id: board
+        run: echo "commit=$(bash scripts/publish.sh game dist 'Update the board' | tail -1)" >> "$GITHUB_OUTPUT"
+      - name: Answer the player
+        run: |
+          mv answers.json dist/answers.json
+          python3 scripts/game.py reply dist "${{ steps.board.outputs.commit }}"

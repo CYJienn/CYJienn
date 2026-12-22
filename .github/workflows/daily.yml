@@ -1,0 +1,38 @@
+name: Daily art
+
+# Redraws the city, the arcade game and Byte once a day and saves them to the "output" branch.
+on:
+  schedule:
+    - cron: "17 19 * * *" # 03:17 in Malaysia
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/daily.yml, scripts/city.py, scripts/arcade.py, scripts/pet.py, scripts/contrib.py, scripts/pixel.py]
+
+permissions: {}
+
+concurrency:
+  group: daily
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # only used to replace the "output" branch
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Draw
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/city.py "$GITHUB_REPOSITORY_OWNER" dist
+          python3 scripts/arcade.py "$GITHUB_REPOSITORY_OWNER" dist
+          python3 scripts/pet.py "$GITHUB_REPOSITORY_OWNER" dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish.sh output dist "Update daily art"
