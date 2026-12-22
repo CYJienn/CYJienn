@@ -1,29 +1,96 @@
 """Draws the profile banner with the real time of day and weather in Kuala Lumpur.
 
 Usage: python scripts/weather.py <output-dir> [phase code cloud temp]   (the extra values are for testing)
-Weather data by Open-Meteo.com (CC BY 4.0). Standard library only.
+Real readings come from the airport weather stations (METAR, via aviationweather.gov): Subang first, then KLIA.
+Sunrise, sunset, high clouds and a fallback come from Open-Meteo.com (CC BY 4.0). Standard library only.
 """
-import datetime as dt, json, os, random, sys, time, urllib.request
+import datetime as dt, json, os, random, re, sys, time, urllib.request
 
 from pixel import CLOUD, CLOUD2, DAY, NIGHT, SANS, SUNSET, R, front, orb, px, runs, scenery, train, word
 
-URL = ("https://api.open-meteo.com/v1/forecast?latitude=3.139&longitude=101.687&timezone=Asia%2FKuala_Lumpur"
-       "&forecast_days=1&current=temperature_2m,weather_code,cloud_cover&daily=sunrise,sunset")
-NAMES = {0: "Clear sky", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
+MODEL = ("https://api.open-meteo.com/v1/forecast?latitude=3.139&longitude=101.687&timezone=Asia%2FKuala_Lumpur"
+       "&forecast_days=1&current=temperature_2m,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&daily=sunrise,sunset")
+STATIONS = ("WMSA", "WMKK")  # Subang is 15 km from the city centre, KLIA 45 km
+METAR = f"https://aviationweather.gov/api/data/metar?ids={','.join(STATIONS)}&format=raw&hours=3"
+KL = dt.timezone(dt.timedelta(hours=8))
+NAMES = {0: "Clear sky", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 5: "Hazy", 10: "Misty", 17: "Thunder nearby", 45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
          61: "Light rain", 63: "Rain", 65: "Heavy rain", 80: "Light showers", 81: "Showers", 82: "Heavy showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm"}
 
 MINUTES = 180  # how long the live clock can tick
 
 
-def fetch(tries=4, timeout=20):
+def get(url, tries=1, timeout=20):
     for attempt in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "profile-banner"}), timeout=timeout) as r:
-                return json.load(r)
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "profile-banner"}), timeout=timeout) as r:
+                return r.read().decode()
         except OSError:
             if attempt == tries - 1:
                 raise
             time.sleep(4 * (attempt + 1))
+
+
+def reading(line):
+    """One station report (METAR) as (code, cloud %, temperature). The code is None when nothing is falling or in the air."""
+    words = re.split(r" (?:TEMPO|BECMG|NOSIG|RMK)\b", line)[0].split()[3:]  # leave out what is only expected later
+    temp = next(int(m[1].replace("M", "-")) for w in words if (m := re.fullmatch(r"(M?\d\d)/(M?\d\d|//)?", w)))
+    cloud = max([{"FEW": 20, "SCT": 45, "BKN": 75, "OVC": 100, "VV0": 100}.get(w[:3], 0) for w in words])
+    code = None
+    for w in words:
+        m = re.fullmatch(r"([-+]|VC)?((?:TS|SH|MI|BC|PR|DR|BL|FZ)?)((?:DZ|RA|GR|GS|UP|BR|FG|HZ|FU|DU|SA)*)", w)
+        if not m or not (m[2] or m[3]):
+            continue
+        near, level = m[1] == "VC", {"-": 0, "+": 2}.get(m[1], 1)
+        falling = any(k in m[3] for k in ("RA", "DZ", "GR", "GS", "UP"))
+        if m[2] == "TS":
+            c = 95 if falling and not near else 17
+        elif near:
+            continue  # showers in the distance: not raining here
+        elif falling:
+            c = (80, 81, 82)[level] if m[2] == "SH" else (61, 63, 65)[level] if "RA" in m[3] else (51, 53, 55)[level]
+        else:
+            c = 45 if m[3] == "FG" and not m[2] else 10 if m[3] in ("BR", "FG") else 5 if m[3] in ("HZ", "FU", "DU", "SA") else None
+        code = max(code or 0, c or 0, key=lambda k: (k >= 95, k >= 51, k == 17, k)) or None
+    return code, cloud, temp
+
+
+def station(text, utc):
+    """The newest report from the closest station that has a recent one, or None."""
+    for name in STATIONS:
+        found = []
+        for line in text.splitlines():
+            m = re.match(rf"(?:METAR|SPECI) (?:COR )?{name} (?:COR )?(\d\d)(\d\d)(\d\d)Z ", line)
+            if not m or " NIL" in line:
+                continue
+            day = next((d for d in (utc, utc - dt.timedelta(days=1)) if d.day == int(m[1])), None)
+            at = day and day.replace(hour=int(m[2]), minute=int(m[3]), second=0, microsecond=0)
+            if at and -600 <= (utc - at).total_seconds() <= 100 * 60:
+                found.append((at, line.replace(" COR ", " ")))
+        for at, line in sorted(found, reverse=True):
+            try:
+                return reading(line)
+            except (StopIteration, ValueError):
+                continue  # incomplete report
+    return None
+
+
+def combine(seen, model):
+    """(code, cloud, temp) from the station, with the computer model filling the gaps. None when neither is there."""
+    m = model and model["current"]
+    if not seen:
+        return m and (int(m["weather_code"]), int(m["cloud_cover"]), round(m["temperature_2m"]))
+    code, cloud, temp = seen
+    if m:  # stations only report low clouds and storm clouds
+        cloud = max(cloud, int(m["cloud_cover_low"]), int(m["cloud_cover_mid"]), int(m["cloud_cover_high"] * .6))
+    if code is None:
+        code = 0 if cloud < 12 else 1 if cloud < 35 else 2 if cloud < 75 else 3
+    return code, cloud, temp
+
+
+def sun(model, at):
+    """Sunrise and sunset on the day of at."""
+    t = [dt.datetime.fromisoformat(model["daily"][k][0]).time() for k in ("sunrise", "sunset")] if model else (dt.time(7, 10), dt.time(19, 15))
+    return [dt.datetime.combine(at, k) for k in t]
 
 
 def phase_at(at, up, down):
@@ -32,10 +99,13 @@ def phase_at(at, up, down):
 
 
 def now():
-    d = fetch()
-    c, t = d["current"], dt.datetime.fromisoformat
-    at = t(c["time"])
-    return phase_at(at, t(d["daily"]["sunrise"][0]), t(d["daily"]["sunset"][0])), int(c["weather_code"]), int(c["cloud_cover"]), round(c["temperature_2m"]), at
+    model = json.loads(get(MODEL, 4))
+    try:
+        seen = station(get(METAR, 3), dt.datetime.now(dt.timezone.utc))
+    except OSError as e:
+        seen = print("no station reading:", e)
+    at = dt.datetime.now(KL).replace(tzinfo=None)
+    return phase_at(at, *sun(model, at)), *combine(seen, model), at
 
 
 def clock(at):
@@ -64,9 +134,9 @@ UMBRELLA = [".......rr.......", "....rrrrrrrr....", "..rrrwwrrwwrrr..", ".rrrwww
 
 def banner(phase, code, cloud, temp, at, live=False):
     """live: the clock is right when the picture is drawn, and ticks. Without a temp, only the place and time are shown."""
-    storm, wet = code >= 95, 51 <= code
-    fog = code in (45, 48)
-    grey = 1 if wet or fog else max(0, (cloud - 60) / 40) * .7
+    storm, wet = code >= 95 or code == 17, 51 <= code
+    fog = code in (5, 10, 45, 48)
+    grey = 1 if wet or code in (45, 48) else max(.55 if storm or fog else 0, (cloud - 60) / 40 * .7)
     dark = phase == "night"
     if dark:
         sky, P = NIGHT["sky"], dict(NIGHT)
