@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Four with Byte</title>
+<meta name="description" content="Play Connect Four against Byte, a pixel robot.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23ffc44d'/><path d='M9 10h4v5H9zM19 10h4v5h-4zM9 19h3v3h8v-3h3v6H9z' fill='%238a5a10'/></svg>">
+<style>
+:root{color-scheme:light;--bg1:#d9e8fa;--bg2:#fdf1e6;--card:#fff;--ink:#1c2541;--sub:#4a5678;--line:#c9d6ee;--board:#5268b0;--edge:#3f5293;--hole:#eaf0fc;--red:#e0564a;--red2:#b83f35;--yel:#ffc44d;--yel2:#d99a22;--btn:#c94a3f}
+:root[data-theme=dark]{color-scheme:dark;--bg1:#0d1330;--bg2:#2b2850;--card:#141b3b;--ink:#f3f5ff;--sub:#b3bddb;--line:#2c3866;--board:#34457c;--edge:#26325c;--hole:#0d1330}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px;background:linear-gradient(140deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:16px/1.45 "Segoe UI",-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+main{display:grid;grid-template-columns:auto 270px;gap:28px;align-items:center}
+h1{font-size:28px;line-height:1.15;margin:0 0 4px}
+p{margin:0}
+button,a.link{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#board{--c:min(82px,calc((100vh - 60px)/7.2),calc((100vw - 40px)/7));display:grid;grid-template-columns:repeat(7,var(--c));background:var(--board);border-radius:18px;padding:6px;box-shadow:0 14px 34px #1c254130;position:relative;touch-action:manipulation}
+.col{appearance:none;border:0;background:none;padding:0;margin:0;cursor:pointer;display:grid;grid-template-rows:repeat(6,var(--c));border-radius:12px}
+.col:disabled{cursor:default}
+.cell{width:var(--c);height:var(--c);display:grid;place-items:center;pointer-events:none}
+.cell::before{content:"";grid-area:1/1;width:82%;height:82%;border-radius:50%;background:var(--hole);box-shadow:0 0 0 4px var(--edge)}
+.disc{grid-area:1/1;width:82%;height:82%;border-radius:50%;z-index:1;display:block;animation:drop calc(.22s + var(--r)*.05s) cubic-bezier(.5,0,.9,.6) both,land .22s ease-out calc(.22s + var(--r)*.05s)}
+@keyframes drop{from{transform:translateY(calc(-1*var(--c)*(var(--r) + 1)));opacity:.2}30%{opacity:1}}
+@keyframes land{40%{transform:translateY(-9%)}}
+.win .disc{animation:pulse .9s ease-in-out infinite}
+.win::before{box-shadow:0 0 0 5px #fff}
+@keyframes pulse{50%{transform:scale(.88)}}
+@media (hover:hover){.col:not(:disabled):hover{background:#ffffff26}.col:not(:disabled):hover .next::before{background:var(--red);opacity:.55}}
+.side{display:grid;gap:14px;justify-items:start}
+.byte{width:170px;justify-self:center;overflow:visible}
+#say{min-height:3em;font-size:18px;font-weight:600}
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:0}
+.score div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.score dt{font-size:14px;color:var(--sub)}.score dd{margin:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+fieldset{border:0;margin:0;padding:0;width:100%}legend{padding:0;font-size:14px;color:var(--sub);margin-bottom:4px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.levels label{position:relative;text-align:center;padding:8px 0;border-radius:9px;cursor:pointer}
+.levels input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.levels label:has(:checked){background:var(--board);color:#fff;font-weight:600}
+.levels label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;width:100%}
+.main{flex:1;background:var(--btn);color:#fff;border:0;border-bottom:4px solid var(--red2);border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+.main:active{transform:translateY(2px);border-bottom-width:2px}
+.alt{background:var(--card);border:1px solid var(--line);border-radius:12px;width:48px;cursor:pointer;font-size:20px}
+a.link{color:var(--sub);text-underline-offset:3px;padding:8px 0}
+.b-head{transform-origin:0 -76px}.b-all{transform-origin:0 0;animation:breathe 2.8s ease-in-out infinite}
+.f{display:none}.idle .f-idle,.think .f-think,.won .f-won,.lost .f-lost{display:block}
+.idle .f-idle{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.think .b-head{animation:tilt 1.2s ease-in-out infinite}.won .b-all{animation:hop .9s ease-in-out infinite}.lost .b-head{transform:rotate(9deg) translateY(4px)}
+.f-think{animation:look 1.2s steps(2) infinite}
+@keyframes breathe{50%{transform:translateY(2px) scaleY(.985)}}@keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
+@keyframes tilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}@keyframes hop{0%,100%{transform:rotate(-5deg)}25%,75%{transform:translateY(-16px)}50%{transform:rotate(5deg)}}@keyframes look{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+@media (max-width:820px){body{justify-content:flex-start}main{grid-template-columns:92px 1fr;gap:12px 14px;width:min(100%,560px)}.side{display:contents}.byte{width:92px;grid-row:span 2}h1{font-size:24px;align-self:end}#say{font-size:16px;align-self:start}#board{--c:min(76px,calc((100vw - 44px)/7));order:1;grid-column:1/-1;justify-self:center}.side>.wide{order:2;grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div id="board" role="group" aria-label="Connect Four board, 7 columns"></div>
+  <section class="side">
+    <svg class="byte idle" id="byte" viewBox="-62 -190 124 196" role="img" aria-label="Byte the robot"><g class="b-all"><rect x="-22" y="-26" width="12" height="18" fill="#5268b0"/><rect x="-26" y="-10" width="20" height="10" fill="#3f5293"/><rect x="10" y="-26" width="12" height="18" fill="#5268b0"/><rect x="6" y="-10" width="20" height="10" fill="#3f5293"/><rect x="-46" y="-72" width="10" height="32" fill="#5268b0"/><rect x="-48" y="-44" width="14" height="12" fill="#e0564a"/><rect x="36" y="-72" width="10" height="32" fill="#5268b0"/><rect x="34" y="-44" width="14" height="12" fill="#e0564a"/><path fill="#5268b0" d="M-20 -72h40v8h-40z"/><path fill="#8fa6e6" d="M-28 -64h56v8h-56zM-36 -56h24v8h-24zM12 -56h24v8h-24zM-36 -48h24v8h-24zM12 -48h24v8h-24zM-36 -40h72v8h-72zM-28 -32h56v8h-56z"/><path fill="#e0564a" d="M-12 -56h24v8h-24zM-12 -48h24v8h-24z"/><g class="b-head"><path fill="#ffc44d" d="M-4 -164h8v8h-8z"/><path fill="#5268b0" d="M-4 -156h8v8h-8z"/><path fill="#8fa6e6" d="M-44 -148h88v8h-88zM-52 -140h104v8h-104zM-52 -132h16v8h-16zM36 -132h16v8h-16zM-44 -124h8v8h-8zM36 -124h8v8h-8zM-44 -116h8v8h-8zM36 -116h8v8h-8zM-44 -108h8v8h-8zM36 -108h8v8h-8zM-52 -100h16v8h-16zM36 -100h16v8h-16zM-52 -92h104v8h-104zM-44 -84h88v8h-88z"/><path fill="#1c2541" d="M-36 -132h72v8h-72zM-36 -124h72v8h-72zM-36 -116h72v8h-72zM-36 -108h72v8h-72zM-36 -100h72v8h-72z"/><path fill="#e0564a" d="M-52 -124h8v8h-8zM44 -124h8v8h-8zM-52 -116h8v8h-8zM44 -116h8v8h-8zM-52 -108h8v8h-8zM44 -108h8v8h-8z"/><rect x="-36" y="-132" width="72" height="40" fill="#1c2541"/><g class="f f-idle"><rect x="-24" y="-128" width="12" height="16" fill="#7ff0c8"/><rect x="12" y="-128" width="12" height="16" fill="#7ff0c8"/></g><path class="f f-idle" d="M-14 -106h4v4h20v-4h4v8h-28z" fill="#7ff0c8"/><g class="f f-think"><rect x="-22" y="-124" width="12" height="12" fill="#7ff0c8"/><rect x="10" y="-124" width="12" height="12" fill="#7ff0c8"/><rect x="-8" y="-104" width="16" height="5" fill="#7ff0c8"/></g><g class="f f-won"><path d="M-26 -118l9 -10l9 10M8 -118l9 -10l9 10" fill="none" stroke="#7ff0c8" stroke-width="6"/><path d="M-10 -106h20v6h-4v4h-12v-4h-4z" fill="#7ff0c8"/></g><g class="f f-lost"><rect x="-24" y="-118" width="12" height="10" fill="#7ff0c8"/><rect x="12" y="-118" width="12" height="10" fill="#7ff0c8"/><path d="M-12 -96v-6h4v-4h16v4h4v6h-4v-4h-16v4z" fill="#7ff0c8"/></g></g></g></svg>
+    <h1>Play with Byte</h1>
+    <p id="say" role="status">You're red. Pick any column!</p>
+    <dl class="score wide"><div><dt>You</dt><dd id="s-you">0</dd></div><div><dt>Byte</dt><dd id="s-byte">0</dd></div><div><dt>Draws</dt><dd id="s-draw">0</dd></div></dl>
+    <fieldset class="wide"><legend>How clever is Byte?</legend><div class="levels">
+      <label><input type="radio" name="lv" value="easy">Easy</label><label><input type="radio" name="lv" value="normal" checked>Normal</label><label><input type="radio" name="lv" value="hard">Hard</label></div></fieldset>
+    <div class="row wide"><button class="main" id="again" type="button">New game</button><button class="alt" id="theme" type="button" aria-label="Switch between light and dark">◐</button></div>
+    <a class="link wide" href="https://github.com/CYJienn">Back to my GitHub profile</a>
+  </section>
+</main>
+<script>
+"use strict";
+// ---- rules and Byte's brain (board: 42 cells, column by column, row 0 at the bottom; 1 = you, 2 = Byte) ----
+const LINES = [];
+for (let c = 0; c < 7; c++) for (let r = 0; r < 6; r++) for (const [dc, dr] of [[1, 0], [0, 1], [1, 1], [1, -1]])
+  if (c + 3 * dc < 7 && r + 3 * dr >= 0 && r + 3 * dr < 6) LINES.push([0, 1, 2, 3].map(i => (c + i * dc) * 6 + r + i * dr));
+const THROUGH = Array.from({length: 42}, (_, i) => LINES.filter(l => l.includes(i)));
+const ORDER = [3, 2, 4, 1, 5, 0, 6];
+const slot = (b, c) => { for (let i = c * 6; i < c * 6 + 6; i++) if (!b[i]) return i; return -1; };
+const lineAt = (b, i) => THROUGH[i].find(l => l.every(j => b[j] === b[i]));
+function worth(b) {
+  let v = 0;
+  for (const l of LINES) {
+    let y = 0, r = 0;
+    for (const i of l) { if (b[i] === 2) y++; else if (b[i] === 1) r++; }
+    if (y && !r) v += [0, 1, 5, 25][y]; else if (r && !y) v -= [0, 1, 5, 25][r];
+  }
+  for (let i = 18; i < 24; i++) v += b[i] === 2 ? 3 : b[i] === 1 ? -3 : 0;
+  return v;
+}
+function search(b, depth, lo, hi, who) { // best value for Byte
+  let moved = false;
+  for (const c of ORDER) {
+    const i = slot(b, c);
+    if (i < 0) continue;
+    moved = true;
+    b[i] = who;
+    const v = lineAt(b, i) ? (who === 2 ? 10000 + depth : -10000 - depth) : depth <= 1 ? worth(b) : search(b, depth - 1, lo, hi, 3 - who);
+    b[i] = 0;
+    if (who === 2) lo = Math.max(lo, v); else hi = Math.min(hi, v);
+    if (lo >= hi) break;
+  }
+  return moved ? (who === 2 ? lo : hi) : 0;
+}
+function think(b, depth) {
+  let top = -Infinity, best = [];
+  for (const c of ORDER) {
+    const i = slot(b, c);
+    if (i < 0) continue;
+    b[i] = 2;
+    const v = lineAt(b, i) ? 1e6 : depth <= 1 ? worth(b) : search(b, depth - 1, -1e7, 1e7, 1);
+    b[i] = 0;
+    if (v > top) { top = v; best = [c]; } else if (v === top) best.push(c);
+  }
+  return best[Math.floor(Math.random() * best.length)];
+}
+// Easy and Normal sometimes play a careless move, so they can be beaten
+const LEVELS = { easy: [2, .4], normal: [4, .15], hard: [6, 0] };
+function reply(b, level) {
+  const [depth, slip] = LEVELS[level];
+  if (Math.random() < slip) { const open = ORDER.filter(c => slot(b, c) >= 0); return open[Math.floor(Math.random() * open.length)]; }
+  return think(b, depth);
+}
+// ---- the page ----
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id), board = $("board"), root = document.documentElement;
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  let b, busy, over, round = 0, score = { you: 0, byte: 0, draw: 0 };
+  try { score = Object.assign(score, JSON.parse(store.get("byte-score") || "{}")); } catch {}
+  const FACE = ["X...X", "X...X", ".X.X.", "X...X", ".XXX."];
+  const smile = FACE.flatMap((row, y) => [...row].map((ch, x) => ch === "X" ? `<rect x="${34 + x * 6.6}" y="${34 + y * 6.6}" width="6" height="6"/>` : "")).join("");
+  const disc = (who, r) => `<svg class="disc" style="--r:${r}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="var(--${who === 1 ? "red" : "yel"})"/><circle cx="50" cy="50" r="38" fill="none" stroke="var(--${who === 1 ? "red" : "yel"}2)" stroke-width="7"/>${who === 2 ? `<g fill="#8a5a10">${smile}</g>` : ""}</svg>`;
+  for (let c = 0; c < 7; c++) {
+    const col = document.createElement("button");
+    col.type = "button"; col.className = "col";
+    for (let r = 5; r >= 0; r--) { const cell = document.createElement("span"); cell.className = "cell"; cell.id = "c" + (c * 6 + r); col.append(cell); }
+    col.addEventListener("click", () => turn(c));
+    board.append(col);
+  }
+  const cols = [...board.children];
+  const mood = m => $("byte").setAttribute("class", "byte " + m);
+  const say = t => { $("say").textContent = t; };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function refresh() {
+    cols.forEach((col, c) => {
+      const i = slot(b, c), names = [0, 1, 2, 3, 4, 5].map(r => ["", "red", "yellow"][b[c * 6 + r]]).filter(Boolean);
+      col.disabled = over || i < 0;
+      col.setAttribute("aria-label", `Column ${c + 1}, ${names.length ? "from the bottom: " + names.join(", ") : "empty"}`);
+      col.querySelectorAll(".next").forEach(x => x.classList.remove("next"));
+      if (i >= 0 && !over && !busy) $("c" + i).classList.add("next");
+    });
+    $("s-you").textContent = score.you; $("s-byte").textContent = score.byte; $("s-draw").textContent = score.draw;
+  }
+  function place(c, who) {
+    const i = slot(b, c), line = (b[i] = who, lineAt(b, i));
+    $("c" + i).insertAdjacentHTML("beforeend", disc(who, 5 - i % 6));
+    if (line || b.every(Boolean)) {
+      over = true;
+      score[line ? (who === 1 ? "you" : "byte") : "draw"]++;
+      store.set("byte-score", JSON.stringify(score));
+      if (line) { const n = round; setTimeout(() => { if (n === round) line.forEach(j => $("c" + j).classList.add("win")); }, 650); }
+      mood(!line ? "idle" : who === 1 ? "lost" : "won");
+      say(!line ? "It's a draw. Good game!" : who === 1 ? "Four in a row, you win! Byte wants a rematch." : "Byte got four in a row! Try again?");
+    }
+    return over;
+  }
+  function turn(c) {
+    if (busy || over || slot(b, c) < 0) return;
+    busy = true;
+    if (!place(c, 1)) {
+      mood("think"); say("Byte is thinking…");
+      const n = round;
+      setTimeout(() => {
+        if (n !== round) return;
+        const c2 = reply(b, document.querySelector("[name=lv]:checked").value);
+        busy = false;
+        if (!place(c2, 2)) { mood("idle"); say(`Byte picked column ${c2 + 1}. ` + pick(["Your turn!", "Your move!", "What now?"])); }
+        refresh();
+      }, 650);
+    } else busy = false;
+    refresh();
+  }
+  function start() {
+    round++; b = Array(42).fill(0); busy = over = false;
+    document.querySelectorAll(".cell").forEach(x => { x.className = "cell"; x.replaceChildren(); });
+    mood("idle"); say("You're red. Pick any column!"); refresh();
+  }
+  $("again").addEventListener("click", start);
+  document.querySelectorAll("[name=lv]").forEach(x => { x.checked = x.value === (store.get("byte-level") || "normal"); x.addEventListener("change", () => store.set("byte-level", x.value)); });
+  if (!document.querySelector("[name=lv]:checked")) document.querySelector("[name=lv][value='normal']").checked = true;
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const paint = () => { root.dataset.theme = store.get("byte-theme") || (dark.matches ? "dark" : "light"); };
+  dark.addEventListener("change", paint);
+  $("theme").addEventListener("click", () => { store.set("byte-theme", root.dataset.theme === "dark" ? "light" : "dark"); paint(); });
+  paint(); start();
+}
+</script>
+</body>
+</html>
