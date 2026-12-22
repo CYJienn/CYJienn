@@ -1,9 +1,10 @@
 name: Weather banner
 
-# Redraws the banner with Kuala Lumpur's time and weather, and saves it to the "weather" branch.
+# Backup banner, saved to the "weather" branch. The profile shows the live one from api/banner.py,
+# which sends visitors here if it ever fails to draw.
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *" # GitHub skips some of these when it is busy, so ask often
+    - cron: "23 */3 * * *"
   workflow_dispatch:
   push:
     branches: [main]
