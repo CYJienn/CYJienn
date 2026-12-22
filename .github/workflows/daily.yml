@@ -1,6 +1,6 @@
 name: Daily art
 
-# Redraws the city, the arcade game and Byte once a day and saves them to the "output" branch.
+# Redraws the city, the arcade game, the snake and Byte once a day and saves them to the "output" branch.
 on:
   schedule:
     - cron: "17 19 * * *" # 03:17 in Malaysia
@@ -17,22 +17,53 @@ concurrency:
 
 jobs:
   draw:
+    # Third-party code (the snake) runs here, with read-only access.
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
-      contents: write # only used to replace the "output" branch
+      contents: read
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Draw
+      - name: Draw the city, the arcade game and Byte
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/city.py "$GITHUB_REPOSITORY_OWNER" dist
           python3 scripts/arcade.py "$GITHUB_REPOSITORY_OWNER" dist
           python3 scripts/pet.py "$GITHUB_REPOSITORY_OWNER" dist
+      - uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake-light.svg?color_snake=#e0564a&color_dots=#e8edf9,#c3cff0,#9db0e4,#7f97d8,#5268b0
+            dist/snake-dark.svg?color_snake=#ffd88a&color_dots=#1c2540,#34457c,#5068ad,#7189d0,#a9bcf5
+      - uses: actions/upload-artifact@v7
+        with:
+          name: art
+          path: dist
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    # Only this job can write, and it only replaces the "output" branch.
+    needs: draw
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: art
+          path: dist
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/publish.sh output dist "Update daily art"
+        run: |
+          for n in city arcade snake pet; do test -s "dist/$n-light.svg"; test -s "dist/$n-dark.svg"; done
+          bash scripts/publish.sh output dist "Update daily art"
