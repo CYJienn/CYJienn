@@ -11,7 +11,7 @@
 
 I'm a developer in Malaysia. I like building apps around everyday problems, and giving AI agents a real job to do inside them, whether that's helping to run a small shop or keeping a stressed student company.
 
-<img src="assets/flag-my.svg" alt="Malaysian flag" height="14"> Malaysia &nbsp;·&nbsp; ✉️ [chuayujien@gmail.com](mailto:chuayujien@gmail.com)
+<img src="assets/flag-my.svg" alt="Malaysian flag" height="14"> Malaysia &nbsp;·&nbsp; ✉️ [chuayujien@gmail.com](mailto:chuayujien@gmail.com) &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/yu-jien-chua-bb9956332"><img src="assets/linkedin.svg" alt="" height="16"></a> [LinkedIn](https://www.linkedin.com/in/yu-jien-chua-bb9956332)
 
 ### Built with friends
 
