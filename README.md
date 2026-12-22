@@ -22,7 +22,7 @@ I'm a developer in Malaysia. I like building apps around everyday problems, and 
 <a href="https://github.com/CYJienn/UI-UX-UM-Food-Furious"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food-dark.svg"><img src="assets/food-light.svg" alt="Food &amp; Furious: a food delivery prototype with separate portals for customers, drivers and vendors. React, Next.js, TypeScript." width="400"></picture></a>
 </p>
 
-<p align="center">Click a card to see the code, or <a href="https://agentsdiscusstors.vercel.app">try Kaunter live</a>.</p>
+<p align="center">Click a card to see the code.</p>
 
 ### Tools in these projects
 
@@ -36,14 +36,14 @@ I'm a developer in Malaysia. I like building apps around everyday problems, and 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/output/arcade-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/output/arcade-light.svg" alt="A pixel spaceship shooting down the same contributions" width="100%"></picture>
 
-### Meet Byte, and beat it at Connect Four
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/output/snake-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/output/snake-light.svg" alt="A snake eating its way through the same contributions" width="100%"></picture>
+
+### Meet Byte
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/output/pet-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/output/pet-light.svg" alt="Byte, a pixel robot whose mood follows my commits" width="100%"></picture>
 
 <p align="center">Byte lives off my commits. It grows with my streak and falls asleep when I stop.</p>
 
-<p align="center"><a href="https://github.com/CYJienn/CYJienn/issues/new?title=c4%7C1&amp;body=Press+the+Create+button+to+drop+your+disc+in+column+1."><img src="assets/drop-1.svg" alt="Column 1" width="9%"></a><a href="https://github.com/CYJienn/CYJienn/issues/new?title=c4%7C2&amp;body=Press+the+Create+button+to+drop+your+disc+in+column+2."><img src="assets/drop-2.svg" alt="Column 2" width="9%"></a><a href="https://github.com/CYJienn/CYJienn/issues/new?title=c4%7C3&amp;body=Press+the+Create+button+to+drop+your+disc+in+column+3."><img src="assets/drop-3.svg" alt="Column 3" width="9%"></a><a href="https://github.com/CYJienn/CYJienn/issues/new?title=c4%7C4&amp;body=Press+the+Create+button+to+drop+your+disc+in+column+4."><img src="assets/drop-4.svg" alt="Column 4" width="9%"></a><a href="https://github.com/CYJienn/CYJienn/issues/new?title=c4%7C5&amp;body=Press+the+Create+button+to+drop+your+disc+in+column+5."><img src="assets/drop-5.svg" alt="Column 5" width="9%"></a><a href="https://github.com/CYJienn/CYJienn/issues/new?title=c4%7C6&amp;body=Press+the+Create+button+to+drop+your+disc+in+column+6."><img src="assets/drop-6.svg" alt="Column 6" width="9%"></a><a href="https://github.com/CYJienn/CYJienn/issues/new?title=c4%7C7&amp;body=Press+the+Create+button+to+drop+your+disc+in+column+7."><img src="assets/drop-7.svg" alt="Column 7" width="9%"></a><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/game/board-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/game/board-light.svg" alt="The current Connect Four board" width="63%"></picture></p>
-
-<p align="center">Pick a column, then press <b>Create</b> on the next page. Byte answers in about a minute.</p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/runner-dark.svg"><img src="assets/runner-light.svg" alt="Byte running through town, squashing bugs and collecting coins" width="100%"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" alt="A delivery scooter riding past palm trees" width="100%"></picture>
