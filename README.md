@@ -1,7 +1,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"><img src="assets/banner-light.svg" alt="Chua Yu Jien. I build AI agents, web apps and mobile apps." width="100%"></picture>
 
 <details>
-<summary>🌗 <b>Switch between day and night</b></summary>
+<summary>🌗 <b>Show the day / night version</b></summary>
 <br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/banner-light.svg"><img src="assets/banner-dark.svg" alt="The same skyline at the opposite time of day" width="100%"></picture>
 <p align="center">Want the whole page to change? Pick light or dark in <a href="https://github.com/settings/appearance">your GitHub theme settings</a>.</p>
