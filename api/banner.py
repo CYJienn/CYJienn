@@ -1,36 +1,37 @@
 """The live profile banner: drawn for each visit with Kuala Lumpur's time and weather. Runs on Vercel at /banner.svg."""
-import datetime as dt, os, sys, time
+import datetime as dt, json, os, sys, threading, time
 from http.server import BaseHTTPRequestHandler
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import weather  # noqa: E402
 
-KL = dt.timezone(dt.timedelta(hours=8))
-FRESH, STALE, RETRY = 600, 3 * 3600, 60  # seconds: reuse the weather, still trust it when the service is down, wait after a failure
+FRESH, STALE, RETRY = 300, 3 * 3600, 60  # seconds: reuse an answer, still trust the model when it is down, wait after a failure
 BACKUP = "https://raw.githubusercontent.com/CYJienn/CYJienn/weather/weather.svg"  # drawn by GitHub Actions
-saved = {"data": None, "at": -1e9, "tried": -1e9}
+saved = {url: {"text": None, "at": -1e9, "tried": -1e9} for url in (weather.METAR, weather.MODEL)}
 
 
-def latest():
-    """The weather, at most ten minutes old. None when there is none we can trust."""
-    t = time.monotonic()
-    if t - saved["at"] > FRESH and t - saved["tried"] > RETRY:
-        saved["tried"] = t
+def refresh(url):
+    s, t = saved[url], time.monotonic()
+    if t - s["at"] > FRESH and t - s["tried"] > RETRY:
+        s["tried"] = t
         try:
-            d = weather.fetch(tries=1, timeout=2.5)
-            c, clock = d["current"], lambda k: dt.datetime.fromisoformat(d["daily"][k][0]).time()
-            saved.update(data=(int(c["weather_code"]), int(c["cloud_cover"]), round(c["temperature_2m"]), clock("sunrise"), clock("sunset")), at=t)
-        except Exception as e:  # the banner still works without weather
-            print("weather failed:", repr(e))
-    return saved["data"] if t - saved["at"] <= STALE else None
+            text = weather.get(url, timeout=2.5)
+            if url == weather.MODEL:
+                weather.combine(None, json.loads(text)), weather.sun(json.loads(text), dt.datetime.now())  # is it complete?
+            elif "METAR" not in text:
+                raise ValueError("no reports")
+            s.update(text=text, at=t)
+        except Exception as e:  # the banner still works without it
+            print("weather failed:", url[:40], repr(e))
 
 
 def draw():
-    data = latest()
-    at = dt.datetime.now(KL).replace(tzinfo=None)
-    code, cloud, temp, up, down = data or (2, 40, None, dt.time(7, 10), dt.time(19, 15))
-    phase = weather.phase_at(at, dt.datetime.combine(at, up), dt.datetime.combine(at, down))
-    return weather.banner(phase, code, cloud, temp, at, live=True)[0]
+    jobs = [threading.Thread(target=refresh, args=(url,)) for url in saved]
+    [j.start() for j in jobs], [j.join() for j in jobs]
+    m, at = saved[weather.MODEL], dt.datetime.now(weather.KL).replace(tzinfo=None)
+    model = json.loads(m["text"]) if m["text"] and time.monotonic() - m["at"] <= STALE else None
+    seen = weather.station(saved[weather.METAR]["text"] or "", dt.datetime.now(dt.timezone.utc))
+    return weather.banner(weather.phase_at(at, *weather.sun(model, at)), *(weather.combine(seen, model) or (2, 40, None)), at, live=True)[0]
 
 
 class handler(BaseHTTPRequestHandler):
