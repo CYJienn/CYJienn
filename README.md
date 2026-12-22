@@ -46,4 +46,6 @@ I'm a developer in Malaysia. I like building apps around everyday problems, and 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/runner-dark.svg"><img src="assets/runner-light.svg" alt="Byte running through town, squashing bugs and collecting coins" width="100%"></picture>
 
+<a href="https://cyjienn.github.io/CYJienn/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/connect4-dark.svg"><img src="assets/connect4-light.svg" alt="Play Connect Four with Byte" width="100%"></picture></a>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" alt="A delivery scooter riding past palm trees" width="100%"></picture>
