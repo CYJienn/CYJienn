@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/CYJienn/CYJienn/weather/weather.svg" alt="Chua Yu Jien. I build AI agents, web apps and mobile apps. The pixel skyline shows the current time of day and weather in Kuala Lumpur." width="100%">
+<img src="https://cyjienn.vercel.app/banner.svg" alt="Chua Yu Jien. I build AI agents, web apps and mobile apps. The pixel skyline shows the current time of day and weather in Kuala Lumpur." width="100%">
 
 <details>
 <summary>🌗 <b>Watch a whole day go by in 48 seconds</b></summary>
