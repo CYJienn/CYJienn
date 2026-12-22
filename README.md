@@ -13,6 +13,12 @@ I'm a developer in Malaysia. I like building apps around everyday problems, and 
 
 📍 Malaysia &nbsp;·&nbsp; ✉️ [chuayujien@gmail.com](mailto:chuayujien@gmail.com)
 
+### Watch one work
+
+<a href="https://agentsdiscusstors.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kaunter-demo-dark.webp"><img src="assets/kaunter-demo-light.webp" alt="Screen recording of Kaunter: opening the round table, picking a topic about the weekend promo, and seating five AI agents on sofas around the table" width="100%"></picture></a>
+
+<p align="center">Kaunter seats a team of AI agents around a table to talk through a shop's decisions. <a href="https://agentsdiscusstors.vercel.app">Try it yourself</a>.</p>
+
 ### Built with friends
 
 <p align="center">
@@ -22,7 +28,7 @@ I'm a developer in Malaysia. I like building apps around everyday problems, and 
 <a href="https://github.com/CYJienn/UI-UX-UM-Food-Furious"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food-dark.svg"><img src="assets/food-light.svg" alt="Food &amp; Furious: a food delivery prototype with separate portals for customers, drivers and vendors. React, Next.js, TypeScript." width="400"></picture></a>
 </p>
 
-<p align="center">Click a card to see the code, or <a href="https://agentsdiscusstors.vercel.app">try Kaunter live</a>.</p>
+<p align="center">Click a card to see the code.</p>
 
 ### Tools in these projects
 
@@ -35,7 +41,13 @@ I'm a developer in Malaysia. I like building apps around everyday problems, and 
 ![Android](https://img.shields.io/badge/Android-2E7D32?style=flat-square&logo=android&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-1F7A54?style=flat-square&logo=supabase&logoColor=white)
 
-### My year on GitHub, eaten daily
+### My year on GitHub, as a city
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/output/city-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/output/city-light.svg" alt="My GitHub contributions from the last year as a 3D city, where each building is one day and taller means busier" width="100%"></picture>
+
+<p align="center">Each building is one day. The taller it is, the more I did. The flag marks my busiest day.</p>
+
+And here's a snake eating the same year:
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/output/snake-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/output/snake-light.svg" alt="A snake eating its way through my GitHub contribution graph" width="100%"></picture>
 
