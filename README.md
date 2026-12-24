@@ -29,17 +29,17 @@ I'm based in Malaysia.
 
 ### My year on GitHub
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/output/city-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/output/city-light.svg" alt="My GitHub contributions from the last year as a 3D city, where each building is one day and taller means busier" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://cyjienn.vercel.app/live/city-dark.svg"><img src="https://cyjienn.vercel.app/live/city-light.svg" alt="My GitHub contributions from the last year as a 3D city, where each building is one day and taller means busier" width="100%"></picture>
 
 <p align="center">Each building is one day. The taller it is, the more I did. The flag marks my busiest day.</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/output/arcade-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/output/arcade-light.svg" alt="A pixel spaceship shooting down the same contributions" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://cyjienn.vercel.app/live/arcade-dark.svg"><img src="https://cyjienn.vercel.app/live/arcade-light.svg" alt="A pixel spaceship shooting down the same contributions" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/output/snake-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/output/snake-light.svg" alt="A snake eating its way through the same contributions" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://cyjienn.vercel.app/live/snake-dark.svg"><img src="https://cyjienn.vercel.app/live/snake-light.svg" alt="A snake eating its way through the same contributions" width="100%"></picture>
 
 ### Meet Byte
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CYJienn/CYJienn/output/pet-dark.svg"><img src="https://raw.githubusercontent.com/CYJienn/CYJienn/output/pet-light.svg" alt="Byte, a pixel robot whose mood follows my commits" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://cyjienn.vercel.app/live/pet-dark.svg"><img src="https://cyjienn.vercel.app/live/pet-light.svg" alt="Byte, a pixel robot whose mood follows my commits" width="100%"></picture>
 
 <p align="center">Byte lives off my commits. It grows with my streak and falls asleep when I stop.</p>
 

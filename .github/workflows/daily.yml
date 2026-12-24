@@ -1,6 +1,7 @@
 name: Daily art
 
-# Redraws the city, the arcade game, the snake and Byte once a day and saves them to the "output" branch.
+# Backup pictures, saved to the "output" branch once a day. The profile shows the live ones from api/art.py and
+# api/snake.js, which send visitors here if they ever fail to draw.
 on:
   schedule:
     - cron: "17 19 * * *" # 03:17 in Malaysia
