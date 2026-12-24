@@ -7,7 +7,6 @@ import datetime as dt, math, os, sys
 from contrib import days
 from pixel import R, px
 
-USER, OUT = sys.argv[1], sys.argv[2]
 MONO = "ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace"
 W, H, CELL, STEP, X0, Y0, SHIP_Y = 1000, 330, 14, 17, 50, 62, 262
 THEMES = {"light": dict(bg="#f4f7fe", line="#c9d6ee", empty="#e3e9f7", lv=["#b3c3ef", "#8ea5e2", "#6680cc", "#e0705f"], ink="#1c2541", sub="#4a5678", ship="#5268b0", trim="#e0564a", glass="#ffd36b", shot="#e0564a", star="#c3cff0"),
@@ -87,6 +86,7 @@ def arcade(data, t):
 
 
 if __name__ == "__main__":
+    USER, OUT = sys.argv[1:3]
     data = days(USER)
     os.makedirs(OUT, exist_ok=True)
     for name, theme in THEMES.items():

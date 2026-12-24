@@ -3,6 +3,13 @@
   "framework": null,
   "outputDirectory": "docs",
   "git": { "deploymentEnabled": { "main": true, "output": false, "weather": false } },
-  "functions": { "api/banner.py": { "maxDuration": 10, "excludeFiles": "{assets,docs}/**" } },
-  "rewrites": [{ "source": "/banner.svg", "destination": "/api/banner" }]
+  "functions": {
+    "api/*.py": { "maxDuration": 15, "excludeFiles": "{assets,docs,node_modules}/**" },
+    "api/snake.js": { "maxDuration": 20 }
+  },
+  "rewrites": [
+    { "source": "/banner.svg", "destination": "/api/banner" },
+    { "source": "/live/snake-:theme(light|dark).svg", "destination": "/api/snake?theme=:theme" },
+    { "source": "/live/:pic", "destination": "/api/art?pic=:pic" }
+  ]
 }

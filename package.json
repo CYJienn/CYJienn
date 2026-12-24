@@ -1,0 +1,11 @@
+{
+  "name": "cyjienn-profile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/faster-snake.mjs"
+  },
+  "dependencies": {
+    "generate-snake-animation": "3.5.0"
+  }
+}
