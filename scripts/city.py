@@ -7,7 +7,6 @@ import datetime as dt, os, sys
 
 from contrib import days
 
-USER, OUT = sys.argv[1], sys.argv[2]
 FONT = "'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif"
 
 
@@ -98,9 +97,11 @@ def city(data, t):
             f'<g clip-path="url(#r)" font-family="{FONT}">{s}</g><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="17" fill="none" stroke="{t["line"]}" stroke-width="2"/></svg>')
 
 
-data = days(USER)
-os.makedirs(OUT, exist_ok=True)
-for name, theme in THEMES.items():
-    with open(os.path.join(OUT, f"city-{name}.svg"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(city(data, theme))
-print(f"{len(data)} days, {sum(n for _, n in data)} contributions")
+if __name__ == "__main__":
+    USER, OUT = sys.argv[1:3]
+    data = days(USER)
+    os.makedirs(OUT, exist_ok=True)
+    for name, theme in THEMES.items():
+        with open(os.path.join(OUT, f"city-{name}.svg"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(city(data, theme))
+    print(f"{len(data)} days, {sum(n for _, n in data)} contributions")
