@@ -10,7 +10,7 @@
 
 I'm based in Malaysia.
 
-<img src="assets/flag-my.svg" alt="Malaysian flag" height="17" align="absmiddle"> Malaysia &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/yu-jien-chua-bb9956332"><img src="assets/linkedin.svg" alt="" height="19" align="absmiddle"></a> [LinkedIn](https://www.linkedin.com/in/yu-jien-chua-bb9956332)
+<img src="assets/flag-my.svg" alt="Malaysian flag" height="17" align="absmiddle"> Malaysia &nbsp;·&nbsp; <a href="mailto:chuayujien@gmail.com"><img src="assets/email.svg" alt="" height="19" align="absmiddle"></a> [chuayujien@gmail.com](mailto:chuayujien@gmail.com) &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/yu-jien-chua-bb9956332"><img src="assets/linkedin.svg" alt="" height="19" align="absmiddle"></a> [LinkedIn](https://www.linkedin.com/in/yu-jien-chua-bb9956332)
 
 ### Built with friends
 
