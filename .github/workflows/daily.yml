@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [.github/workflows/daily.yml, scripts/city.py, scripts/arcade.py, scripts/pet.py, scripts/contrib.py, scripts/pixel.py]
+    paths: [.github/workflows/daily.yml, scripts/city.py, scripts/arcade.py, scripts/pet.py, scripts/contrib.py, scripts/pixel.py, scripts/snake.mjs, api/snake.js, package-lock.json]
 
 permissions: {}
 
@@ -34,12 +34,11 @@ jobs:
           python3 scripts/city.py "$GITHUB_REPOSITORY_OWNER" dist
           python3 scripts/arcade.py "$GITHUB_REPOSITORY_OWNER" dist
           python3 scripts/pet.py "$GITHUB_REPOSITORY_OWNER" dist
-      - uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
-        with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/snake-light.svg?color_snake=#e0564a&color_dots=#e8edf9,#c3cff0,#9db0e4,#7f97d8,#5268b0
-            dist/snake-dark.svg?color_snake=#ffd88a&color_dots=#1c2540,#34457c,#5068ad,#7189d0,#a9bcf5
+          python3 scripts/contrib.py "$GITHUB_REPOSITORY_OWNER" > years.json
+      - name: Draw the snake
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/snake.mjs years.json dist
       - uses: actions/upload-artifact@v7
         with:
           name: art

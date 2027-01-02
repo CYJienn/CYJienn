@@ -29,13 +29,13 @@ I'm based in Malaysia.
 
 ### My year on GitHub
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://cyjienn.vercel.app/live/city-dark.svg"><img src="https://cyjienn.vercel.app/live/city-light.svg" alt="My GitHub contributions from the last year as a 3D city, where each building is one day and taller means busier" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://cyjienn.vercel.app/live/city-dark.svg"><img src="https://cyjienn.vercel.app/live/city-light.svg" alt="My GitHub contributions as a 3D city that is rebuilt for each year from 2026 to now, where each building is one day and taller means busier" width="100%"></picture>
 
-<p align="center">Each building is one day. The taller it is, the more I did. The flag marks my busiest day.</p>
+<p align="center">Each building is one day. The taller it is, the more I did. The flag marks my busiest day.<br>All three pictures play each year in turn, from 2026 to now, then start again.</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://cyjienn.vercel.app/live/arcade-dark.svg"><img src="https://cyjienn.vercel.app/live/arcade-light.svg" alt="A pixel spaceship shooting down the same contributions" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://cyjienn.vercel.app/live/arcade-dark.svg"><img src="https://cyjienn.vercel.app/live/arcade-light.svg" alt="A pixel spaceship shooting down the same contributions, one round per year" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://cyjienn.vercel.app/live/snake-dark.svg"><img src="https://cyjienn.vercel.app/live/snake-light.svg" alt="A snake eating its way through the same contributions" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://cyjienn.vercel.app/live/snake-dark.svg"><img src="https://cyjienn.vercel.app/live/snake-light.svg" alt="A snake eating its way through the same contributions, one year after another" width="100%"></picture>
 
 ### Meet Byte
 

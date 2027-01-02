@@ -1,8 +1,17 @@
-"""Reads a user's public contribution calendar. Standard library only."""
-import datetime as dt, json, os, re, urllib.request
+"""Reads a user's public contributions, one calendar year at a time. Standard library only.
+
+Usage: python scripts/contrib.py <github-user>   (prints every year as JSON, for scripts/snake.mjs)
+"""
+import datetime as dt, json, os, re, sys, urllib.request
 
 
 KL = dt.timezone(dt.timedelta(hours=8))
+FIRST = 2026  # the pictures play every year from this one to the current one, then start again
+LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
+
+
+def today():
+    return dt.datetime.now(KL).date()
 
 
 def get(url, data=None, headers=None, timeout=30):
@@ -24,32 +33,63 @@ def parse(html):
     return out
 
 
-def calendar(user, today=None, timeout=30, get=get):
-    """[(date, count, level)] for the last year up to today in Malaysia, oldest first. Needs no token."""
-    today, url = today or dt.datetime.now(KL).date(), f"https://github.com/users/{user}/contributions"
-    out = parse(get(url, timeout=timeout))
-    if len(out) < 300:
-        raise ValueError(f"only {len(out)} days found, refusing to draw a broken picture")
-    if today not in out:  # GitHub's day starts at 8 am in Malaysia; its view of the whole year already has the days ahead
-        try:
-            ahead = parse(get(f"{url}?from={today.year}-12-01&to={today.year}-12-31", timeout=timeout))
-            out.update({d: v for d, v in ahead.items() if max(out) < d <= today})
-        except (OSError, TypeError, ValueError) as e:
-            print("could not look ahead:", repr(e))
-    last = max(out)
-    first = last - dt.timedelta(days=(last.weekday() + 1) % 7 + 52 * 7)  # 53 columns, like GitHub
-    return [(d, *out[d]) for d in sorted(out) if d >= first]
+def whole(year, found, now):
+    """[(date, count, level)] from 1 January to 31 December. Days that have not come yet are empty."""
+    days = [dt.date(year, 1, 1) + dt.timedelta(days=i) for i in range(366)]
+    days = [d for d in days if d.year == year]
+    # GitHub's day starts at 8 am in Malaysia, so today may still be missing. Anything older must be there.
+    gaps = sum(1 for d in days if d < now and d not in found)
+    if gaps:
+        raise ValueError(f"{gaps} days of {year} are missing, refusing to draw a broken picture")
+    return [(d, *(found.get(d, (0, 0)) if d <= now else (0, 0))) for d in days]
 
 
-def days(user):
-    """[(date, count)] for the last year, oldest first."""
-    token = os.environ.get("GITHUB_TOKEN")
+def calendar(user, year, now=None, timeout=30, get=get):
+    """One whole year from the public contributions page. Needs no token."""
+    now = now or today()
+    try:
+        found = parse(get(f"https://github.com/users/{user}/contributions?from={year}-01-01&to={year}-12-31", timeout=timeout))
+    except OSError:
+        if now != dt.date(year, 1, 1):  # on New Year's morning GitHub may not know the new year yet
+            raise
+        found = {}
+    return whole(year, found, now)
+
+
+def years(user):
+    """{year: [(date, count, level)]} from FIRST to now. Uses the GraphQL API when GITHUB_TOKEN is set."""
+    now, token = today(), os.environ.get("GITHUB_TOKEN")
+    span = range(FIRST, now.year + 1)
     if not token:
-        return [(d, n) for d, n, _ in calendar(user)]
-    q = "query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}"
+        return {y: calendar(user, y, now) for y in span}
+    parts = " ".join(f'y{y}:contributionsCollection(from:"{y}-01-01T00:00:00Z",to:"{y}-12-31T23:59:59Z")'
+                     "{contributionCalendar{weeks{contributionDays{date contributionCount contributionLevel}}}}" for y in span)
+    q = "query($u:String!){user(login:$u){" + parts + "}}"
     r = json.loads(get("https://api.github.com/graphql", json.dumps({"query": q, "variables": {"u": user}}).encode(), {"Authorization": f"Bearer {token}"}))
-    weeks = r["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
-    out = sorted((dt.date.fromisoformat(d["date"]), d["contributionCount"]) for w in weeks for d in w["contributionDays"])
-    if len(out) < 300:
-        raise ValueError(f"only {len(out)} days found, refusing to draw a broken picture")
+    if r.get("errors"):
+        raise ValueError(r["errors"])
+    out = {}
+    for y in span:
+        weeks = r["data"]["user"][f"y{y}"]["contributionCalendar"]["weeks"]
+        found = {dt.date.fromisoformat(d["date"]): (d["contributionCount"], LEVELS.index(d["contributionLevel"])) for w in weeks for d in w["contributionDays"]}
+        out[y] = whole(y, found, now)
     return out
+
+
+def counts(years):
+    """{year: [(date, count)]} for the city and the arcade game."""
+    return {y: [(d, n) for d, n, _ in data] for y, data in years.items()}
+
+
+def so_far(years, now=None):
+    """[(date, count)] across all years, up to today, for Byte."""
+    now = now or today()
+    return [(d, n) for data in years.values() for d, n, _ in data if d <= now]
+
+
+def dump(years):
+    return json.dumps({y: [(str(d), n, level) for d, n, level in data] for y, data in years.items()})
+
+
+if __name__ == "__main__":
+    print(dump(years(sys.argv[1])))

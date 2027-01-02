@@ -1,53 +1,61 @@
-"""My contribution year, drawn from GitHub's current numbers for each visit: the city, the arcade game and Byte.
+"""My contributions, one year after another, drawn from GitHub's current numbers for each visit: the city, the arcade game and Byte.
 
 Runs on Vercel at /live/city-light.svg, /live/arcade-dark.svg, /live/pet-light.svg and so on.
-/live/days.json has the numbers themselves; api/snake.js uses it.
+/live/years.json has the numbers themselves; api/snake.js uses it.
 """
-import datetime as dt, json, os, re, sys, threading, time, urllib.parse
+import os, re, sys, threading, time, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import arcade, city, contrib, pet  # noqa: E402,E401
 
 USER = "CYJienn"
-FRESH, STALE = 60, 6 * 3600  # seconds: reuse the numbers, and still show them when GitHub does not answer
+FRESH, PAST, STALE = 60, 3600, 6 * 3600  # seconds: reuse this year, reuse older years, and still show them when GitHub does not answer
 BACKUP = f"https://raw.githubusercontent.com/{USER}/{USER}/output/"  # drawn once a day by GitHub Actions
-saved, lock = {"days": None, "at": -1e9}, threading.Lock()
+saved, lock = {}, threading.Lock()  # {year: (numbers, when)}
 
 
-def year():
-    """[(date, count, level)], at most a minute old."""
+def read(year, now):
+    try:
+        saved[year] = contrib.calendar(USER, year, now, timeout=5), time.monotonic()
+    except Exception as e:
+        print("contributions failed:", year, repr(e))
+        if year not in saved or time.monotonic() - saved[year][1] > STALE:
+            raise
+
+
+def years():
+    """{year: [(date, count, level)]}, this year at most a minute old."""
     with lock:
-        t = time.monotonic()
-        if t - saved["at"] > FRESH:
-            try:
-                saved.update(days=contrib.calendar(USER, timeout=5), at=t)
-            except Exception as e:
-                print("contributions failed:", repr(e))
-                if not saved["days"] or t - saved["at"] > STALE:
-                    raise
-        return saved["days"]
+        now, t = contrib.today(), time.monotonic()
+        span = range(contrib.FIRST, now.year + 1)
+        old = [y for y in span if y not in saved or t - saved[y][1] > (FRESH if y == now.year else PAST)]
+        if old:
+            with ThreadPoolExecutor(len(old)) as pool:
+                list(pool.map(lambda y: read(y, now), old))
+        return {y: saved[y][0] for y in span}
 
 
 def draw(name, theme):
-    data = [(d, n) for d, n, _ in year()]
+    data = years()
     if name == "city":
-        return city.city(data, city.THEMES[theme])
+        return city.city(contrib.counts(data), city.THEMES[theme])
     if name == "arcade":
-        return arcade.arcade(data, arcade.THEMES[theme])[0]
-    return pet.pet(*pet.state(data), pet.THEMES[theme], theme == "dark")
+        return arcade.arcade(contrib.counts(data), arcade.THEMES[theme])[0]
+    return pet.pet(*pet.state(contrib.so_far(data)), pet.THEMES[theme], theme == "dark")
 
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        want = re.search(r"\b(city|arcade|pet)-(light|dark)\.svg|\bdays\.json", urllib.parse.unquote(self.path))
+        want = re.search(r"\b(city|arcade|pet)-(light|dark)\.svg|\byears\.json", urllib.parse.unquote(self.path))
         if not want:
             return self.reply(404, "text/plain", b"no such picture")
         try:
             if want[1]:
                 self.reply(200, "image/svg+xml; charset=utf-8", draw(want[1], want[2]).encode())
             else:
-                self.reply(200, "application/json", json.dumps([(str(d), n, level) for d, n, level in year()]).encode())
+                self.reply(200, "application/json", contrib.dump(years()).encode())
         except Exception as e:
             print("drawing failed:", repr(e))
             if want[1]:

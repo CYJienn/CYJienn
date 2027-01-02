@@ -4,7 +4,7 @@ Usage: python scripts/pet.py <github-user> <output-dir> [mood streak]   (the ext
 """
 import os, sys
 
-from contrib import days
+from contrib import so_far, years
 from pixel import R, SANS, px
 
 THEMES = {"light": dict(wall="#eaf0fc", wall2="#dfe8fa", floor="#e9d3bd", floor2="#d9bfa5", ink="#1c2541", sub="#4a5678", line="#c9d6ee", bar="#d3ddf3", sky="#bfe0f5", frame="#ffffff", glow=.10),
@@ -78,7 +78,7 @@ def pet(mood, streak, week, t, dark):
 
 if __name__ == "__main__":
     user, out = sys.argv[1:3]
-    mood, streak, week = (sys.argv[3], int(sys.argv[4]), 9) if len(sys.argv) > 3 else state(days(user))
+    mood, streak, week = (sys.argv[3], int(sys.argv[4]), 9) if len(sys.argv) > 3 else state(so_far(years(user)))
     os.makedirs(out, exist_ok=True)
     for name, theme in THEMES.items():
         with open(os.path.join(out, f"pet-{name}.svg"), "w", encoding="utf-8", newline="\n") as f:
